@@ -20,7 +20,13 @@ from typing import Any
 import httpx
 
 from app.services.runtime_config import get_runtime_value
-from app.services.tool_definitions import TOOLS_ANTHROPIC, TOOLS_OPENAI
+from app.config import IS_LOCAL
+from app.services.tool_definitions import (
+    TOOLS_ANTHROPIC,
+    TOOLS_OPENAI,
+    tools_for_runtime,
+    tools_for_runtime_openai,
+)
 from app.services.tool_executor import execute as run_tool
 
 logger = logging.getLogger(__name__)
@@ -60,7 +66,7 @@ async def anthropic_loop(
             "model": model,
             "max_tokens": max_tokens,
             "system": system,
-            "tools": TOOLS_ANTHROPIC,
+            "tools": tools_for_runtime(IS_LOCAL),
             "messages": history,
         }
         if reasoning_effort in ("low", "medium", "high"):
@@ -227,7 +233,7 @@ async def openai_loop(
         payload: dict[str, Any] = {
             "model": model,
             "messages": history,
-            "tools": TOOLS_OPENAI,
+            "tools": tools_for_runtime_openai(IS_LOCAL),
             "tool_choice": "auto",
             "stream": True,
             "max_tokens": max_tokens,
