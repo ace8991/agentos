@@ -93,6 +93,37 @@ def execute(tool_name: str, tool_input: dict[str, Any]) -> str:
                 lines.insert(1, f"Summary: {result['answer']}\n")
             return "\n".join(lines)
 
+        elif tool_name == "fetch_url":
+            result = web_svc.fetch_url(
+                tool_input["url"],
+                max_chars=min(int(tool_input.get("max_chars", 8000)), 40000),
+            )
+            if not result.get("success"):
+                return f"ERROR fetching {tool_input.get('url')}: {result.get('description')}"
+            return f"{result['description']}\n\n{result.get('content', '')}"
+
+        elif tool_name == "read_document":
+            from app.services.documents import read_document
+            result = read_document(
+                tool_input["path"],
+                max_chars=min(int(tool_input.get("max_chars", 20000)), 80000),
+            )
+            if not result.get("success"):
+                return f"ERROR: {result.get('description')}"
+            return f"{result['description']}\n\n{result.get('content', '')}"
+
+        elif tool_name == "run_code":
+            from app.services.code_runner import run_code
+            result = run_code(
+                tool_input.get("language", "python"),
+                tool_input.get("code", ""),
+                timeout_ms=int(tool_input.get("timeout_ms", 30000)),
+            )
+            return _fmt(result) if result.get("success") else (
+                f"ERROR: {result.get('description')}\n"
+                f"{result.get('stdout', '')}\n{result.get('stderr', '')}".strip()
+            )
+
         elif tool_name == "system_info":
             result = dc.dc_get_system_info()
             if not result.get("success"):
