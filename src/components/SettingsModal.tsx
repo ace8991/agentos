@@ -42,6 +42,7 @@ const sidebarSections: { label: string; key: Section; icon: typeof Key }[] = [
   { label: 'Remote control', key: 'remote-control', icon: Bot },
   { label: 'Personalization', key: 'personalization', icon: User },
   { label: 'Skills', key: 'skills', icon: Puzzle },
+  { label: 'Outils', key: 'tools', icon: Wrench },
   { label: 'Connectors', key: 'connectors', icon: Plug },
   { label: 'Integrations', key: 'integrations', icon: Layers },
   { label: 'Desktop Commander', key: 'desktop-commander', icon: Terminal },
