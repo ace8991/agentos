@@ -117,6 +117,7 @@ export type SettingsSection =
   | 'remote-control'
   | 'personalization'
   | 'skills'
+  | 'tools'
   | 'connectors'
   | 'integrations'
   | 'desktop-commander';
