@@ -78,7 +78,102 @@ TOOLS_ANTHROPIC: list[dict] = [
             "properties": {},
         },
     },
+    {
+        "name": "fetch_url",
+        "description": (
+            "Open a specific web page and extract its readable text. "
+            "Use when you already know the URL (docs page, article, API reference) "
+            "instead of searching."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "url": {"type": "string", "description": "Absolute URL to read"},
+                "max_chars": {"type": "integer", "description": "Truncate the extracted text (default 8000)"},
+            },
+            "required": ["url"],
+        },
+    },
+    {
+        "name": "read_document",
+        "description": (
+            "Read a local document and return its text content: PDF, DOCX, XLSX/CSV, "
+            "Markdown, JSON or plain text. Use for files the user attached or files on disk."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Full path to the document"},
+                "max_chars": {"type": "integer", "description": "Truncate the extracted text (default 20000)"},
+            },
+            "required": ["path"],
+        },
+    },
+    {
+        "name": "run_code",
+        "description": (
+            "Run a short Python or JavaScript snippet and return stdout/stderr. "
+            "Use for calculations, data transformation, quick verification. "
+            "The snippet runs in a temporary file and is deleted afterwards."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "language": {"type": "string", "enum": ["python", "javascript"], "description": "Runtime to use"},
+                "code": {"type": "string", "description": "Source code to execute"},
+                "timeout_ms": {"type": "integer", "description": "Timeout in ms (default 30000, max 120000)"},
+            },
+            "required": ["language", "code"],
+        },
+    },
 ]
+
+# ── Tools that need the local machine (server running on the user's PC) ───────
+# The frontend mirrors this in src/lib/agent-tools.ts to show availability.
+
+LOCAL_ONLY_TOOLS = {
+    "bash_tool",
+    "str_replace_editor",
+    "list_directory",
+    "system_info",
+    "run_code",
+    "read_document",
+}
+
+# ── Tools whose effects are irreversible — require explicit confirmation ──────
+
+DESTRUCTIVE_TOOLS = {
+    "bash_tool",
+    "str_replace_editor",
+}
+
+
+def tools_for_runtime(is_local: bool, disabled: set[str] | None = None) -> list[dict]:
+    """Anthropic-format tool list filtered for the current runtime.
+
+    Local-only tools are dropped when the server is not running on the user's
+    machine, so the model never calls a tool that cannot work.
+    """
+    disabled = disabled or set()
+    return [
+        t for t in TOOLS_ANTHROPIC
+        if t["name"] not in disabled and (is_local or t["name"] not in LOCAL_ONLY_TOOLS)
+    ]
+
+
+def tools_for_runtime_openai(is_local: bool, disabled: set[str] | None = None) -> list[dict]:
+    """OpenAI-format equivalent of tools_for_runtime."""
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": t["name"],
+                "description": t["description"],
+                "parameters": t["input_schema"],
+            },
+        }
+        for t in tools_for_runtime(is_local, disabled)
+    ]
 
 # ── OpenAI / compatible format (Qwen, DeepSeek, Mistral, Groq) ───────────────
 

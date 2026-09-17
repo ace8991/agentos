@@ -41,6 +41,10 @@ def detect_capabilities() -> dict:
             "playwright": playwright_available,
             "pyautogui": pyautogui_available,
             "computer_use": computer_use_available,
+            # New agent tools
+            "fetch_url": True,
+            "read_document": IS_LOCAL,
+            "run_code": IS_LOCAL,
         },
         "desktop_commander": get_desktop_commander_config() if IS_LOCAL else None,
         "providers": {

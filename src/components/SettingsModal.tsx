@@ -12,6 +12,7 @@ import DocumentationGuide from './settings/DocumentationGuide';
 import MobileHubPanel from './settings/MobileHubPanel';
 import { DesktopCommanderSettings } from './settings/DesktopCommanderSettings';
 import McpServersPanel from './settings/McpServersPanel';
+import ToolsPanel from './settings/ToolsPanel';
 import { buildDefaultConnectors, loadConnectors, mergeConnectorState, saveConnectors, type ConnectorState } from '@/lib/connectors';
 import { API_BASE_URL, syncRuntimeConfig } from '@/lib/api';
 import { logout as logoutSession } from '@/lib/auth';
@@ -42,6 +43,7 @@ const sidebarSections: { label: string; key: Section; icon: typeof Key }[] = [
   { label: 'Remote control', key: 'remote-control', icon: Bot },
   { label: 'Personalization', key: 'personalization', icon: User },
   { label: 'Skills', key: 'skills', icon: Puzzle },
+  { label: 'Outils', key: 'tools', icon: Wrench },
   { label: 'Connectors', key: 'connectors', icon: Plug },
   { label: 'Integrations', key: 'integrations', icon: Layers },
   { label: 'Desktop Commander', key: 'desktop-commander', icon: Terminal },
@@ -1143,6 +1145,9 @@ const SettingsModal = () => {
             </div>
           </div>
         );
+
+      case 'tools':
+        return <ToolsPanel />;
 
       case 'skills':
         return (
