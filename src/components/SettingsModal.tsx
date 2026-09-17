@@ -1146,6 +1146,9 @@ const SettingsModal = () => {
           </div>
         );
 
+      case 'tools':
+        return <ToolsPanel />;
+
       case 'skills':
         return (
           <div className="space-y-4">
