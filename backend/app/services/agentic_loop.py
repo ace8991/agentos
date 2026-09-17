@@ -22,8 +22,6 @@ import httpx
 from app.services.runtime_config import get_runtime_value
 from app.config import IS_LOCAL
 from app.services.tool_definitions import (
-    TOOLS_ANTHROPIC,
-    TOOLS_OPENAI,
     tools_for_runtime,
     tools_for_runtime_openai,
 )
