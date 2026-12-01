@@ -22,6 +22,7 @@ const CoworkPage = lazy(() => import("./pages/CoworkPage.tsx"));
 const AgentDockWindow = lazy(() => import("./pages/AgentDockWindow.tsx"));
 const ParlorPage = lazy(() => import("./pages/ParlorPage.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+const WorkspacePage = lazy(() => import("./pages/WorkspacePage.tsx"));
 
 const queryClient = new QueryClient();
 
@@ -253,7 +254,9 @@ const App = () => (
           <AgentDockOverlay />
           <Routes>
             <Route path="/auth" element={<AuthPage />} />
-            <Route path="/" element={<ProtectedRoute><Welcome /></ProtectedRoute>} />
+            <Route path="/" element={<ProtectedRoute><WorkspacePage /></ProtectedRoute>} />
+            <Route path="/index" element={<ProtectedRoute><WorkspacePage /></ProtectedRoute>} />
+            <Route path="/chat" element={<ProtectedRoute><Welcome /></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/code" element={<ProtectedRoute><CodePage /></ProtectedRoute>} />
             <Route path="/cowork" element={<ProtectedRoute><CoworkPage /></ProtectedRoute>} />
